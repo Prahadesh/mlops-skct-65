@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+
+description: Supply Chain Delay Prediction Pipeline for Roll 65
+
+display_name: SKCT_65_SupplyChain_Pipeline
+
+experiment_name: SKCT_65_SupplyChain
+
+jobs:
+  data_preparation:
+    type: command
+    command: python code/data_prep.py
+    environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+    compute: azureml:cpu-cluster
+  
+  model_training:
+    type: command
+    command: python code/training.py
+    environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+    compute: azureml:cpu-cluster
+    inputs:
+      prepared_data: ${{parent.jobs.data_preparation.outputs.processed_data}}
+
+tags:
+  student_name: Student Name
+  roll_number: "65"
+  dataset: "Supply Chain"
